@@ -90,8 +90,11 @@ nc.show_collection("cmocean")    # preview strip of a whole collection
 nc.show_all(save_dir="previews") # one PNG per collection
 ```
 
-Browse them all, preview edits and copy the code at
-<https://lohannitin.github.io/nitincolors/>. Static previews of every collection are in
+Browse them all at <https://lohannitin.github.io/nitincolors/>: search by name,
+colour or use (rainfall, temperature anomaly, topography…), filter by type
+(sequential, diverging, cyclic, categorical), check any map for perceptual
+uniformity and colour-blind readers, compare up to four side by side, preview
+edits and copy the code. Static previews of every collection are in
 [`gallery/`](https://github.com/Lohannitin/nitincolors/tree/main/gallery). After adding
 colour tables, rebuild the site with `python docs/build_site.py`.
 

@@ -19,6 +19,9 @@ import numpy as np  # noqa: E402
 import nitincolors as nc  # noqa: E402
 from nitincolors import _api  # noqa: E402
 
+sys.path.insert(0, HERE)
+import classify  # noqa: E402
+
 # Display order, labels and one-line credits for each collection.
 COLLECTIONS = [
     ("ncar_ncl", "NCAR NCL",
@@ -61,9 +64,18 @@ def build() -> str:
         for name in nc.list_cmaps(key):
             cm = nc.get(name, collection=key)
             plain = _api._FLAT[name][0] == key       # nitincolors.<name> gives this one
-            items.append([name, to_hex(cm.rgb), int(plain)])
+            c = classify.classify(key, name, cm.rgb)
+            # each group membership packed as group index * 4 + reversed * 2 + by-colour-rule
+            codes = [classify.GROUP_INDEX[g] * 4 + 2 * rev + rule for g, rev, rule in c["groups"]]
+            items.append([name, to_hex(cm.rgb), int(plain), classify.TYPES.index(c["type"]),
+                          codes, " ".join(c["words"]), classify.BASES.index(c["basis"])])
         out.append({"key": key, "label": label, "about": about, "url": url, "maps": items})
-    data = json.dumps({"version": nc.__version__, "collections": out}, separators=(",", ":"))
+    types = [{"key": t, "label": classify.TYPE_INFO[t][0], "about": classify.TYPE_INFO[t][1],
+              "words": list(classify.TYPE_INFO[t][2])} for t in classify.TYPES]
+    groups = [{"key": g.key, "label": g.label, "title": g.title, "about": g.about,
+               "words": list(g.words), "note": g.rule_note} for g in classify.GROUPS]
+    data = json.dumps({"version": nc.__version__, "collections": out, "types": types,
+                       "groups": groups}, separators=(",", ":"))
     with open(os.path.join(HERE, "_template.html"), encoding="utf-8") as fh:
         html = fh.read()
     assert html.count("__DATA__") == 1

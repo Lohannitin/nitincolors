@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>nitincolors colormap gallery</title>
-<meta name="description" content="Every colour table in the nitincolors Python library, with a live preview and the code to use it.">
+<meta name="description" content="Every colour table in the nitincolors Python library: search by name, colour or use, check each map for perceptual uniformity and colour-blind readers, compare up to four, and copy the code.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
@@ -18,8 +18,11 @@
   --selected: #CBD0D4;
   --focus: #2458C6;
   --error: #9E2A2F;
+  --good: #1D6B3E;
+  --warn: #855000;
   --font: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, monospace;
+  --tray-h: 0px;
 }
 * { box-sizing: border-box; }
 html {
@@ -49,13 +52,14 @@ button, input, select { font: inherit; color: inherit; }
   grid-template-areas: "head dock" "list dock";
   max-width: 1480px;
   margin: 0 auto;
+  padding-bottom: var(--tray-h);
 }
 .masthead { grid-area: head; padding: 48px 40px 0; border-right: 1px solid var(--rule); min-width: 0; }
 .catalogue { grid-area: list; padding: 0 40px 72px; border-right: 1px solid var(--rule); min-width: 0; }
 .dock {
   grid-area: dock;
   position: sticky; top: 0; align-self: start;
-  height: 100vh; overflow-y: auto;
+  height: calc(100vh - var(--tray-h)); overflow-y: auto;
   padding: 36px 32px 40px;
 }
 
@@ -72,7 +76,7 @@ button, input, select { font: inherit; color: inherit; }
   display: block; width: min(100%, 34rem); height: 12px; margin: 14px 0 22px;
   image-rendering: pixelated;
 }
-.lede { max-width: 58ch; margin: 0 0 20px; font-size: 1.125rem; color: var(--ink-2); }
+.lede { max-width: 62ch; margin: 0 0 20px; font-size: 1.125rem; color: var(--ink-2); }
 .getit { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin: 0 0 40px; }
 .install {
   display: inline-flex; align-items: stretch;
@@ -90,11 +94,18 @@ button, input, select { font: inherit; color: inherit; }
 }
 .btn:hover { background: var(--hover); }
 .btn[data-done] { background: var(--ink); color: var(--surround); }
+.btn:disabled { color: var(--ink-2); cursor: default; background: none; }
+.btn-line { border: 1px solid var(--ink); }
+.btn-solid { background: var(--ink); color: var(--surround); border: 1px solid var(--ink); }
+.btn-solid:hover { background: #3A424B; }
+.btn-solid:disabled { background: var(--rule); border-color: var(--rule); color: var(--ink-2); }
+.btn[aria-pressed="true"] { background: var(--ink); color: var(--surround); }
+select.sel { padding: 4px 6px; border: 1px solid var(--rule); background: #F7F8F8; border-radius: 0; font-size: 0.875rem; }
 
 /* ---------- finder ---------- */
 .finder {
   display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px;
-  padding-bottom: 16px;
+  padding-bottom: 14px;
 }
 .search {
   flex: 1 1 18rem; max-width: 30rem;
@@ -106,6 +117,22 @@ button, input, select { font: inherit; color: inherit; }
 .toggle code { font-family: var(--mono); font-size: 0.875em; }
 .toggle input { width: 18px; height: 18px; accent-color: var(--ink); margin: 0; }
 .count { margin: 0; font-size: 0.875rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.facets { display: grid; gap: 8px; margin: 0 0 12px; }
+.facet { display: flex; align-items: baseline; gap: 6px 12px; }
+.facet-lbl { flex: 0 0 3.25rem; font-size: 0.875rem; color: var(--ink-2); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  appearance: none; cursor: pointer; border: 1px solid var(--rule); background: #EEF0F1;
+  padding: 3px 9px; font-size: 0.875rem; font-weight: 560; font-variation-settings: "wdth" 88;
+}
+.chip span { margin-left: 6px; font-weight: 400; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.chip:hover { background: var(--hover); }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surround); }
+.chip[aria-pressed="true"] span { color: #C3C8CD; }
+.facet-note { margin: 0 0 10px; max-width: 78ch; font-size: 0.9375rem; color: var(--ink-2); }
+.facet-note b { color: var(--ink); font-weight: 650; }
+.hint { margin: 0 0 10px; font-size: 0.9375rem; }
+.hint button { appearance: none; border: 0; background: none; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
 .jump { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 0.9375rem; }
 .jump a { text-decoration: none; }
 .jump a:hover { text-decoration: underline; }
@@ -120,7 +147,7 @@ button, input, select { font: inherit; color: inherit; }
 .collection h2 span { font-weight: 400; color: var(--ink-2); font-size: 1rem; margin-left: 8px; font-variant-numeric: tabular-nums; }
 .source { margin: 4px 0 12px; max-width: 70ch; font-size: 0.9375rem; color: var(--ink-2); }
 .maps { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
-.maps li { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-bottom: 1px solid var(--rule); }
+.maps li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; border-bottom: 1px solid var(--rule); }
 .pick {
   appearance: none; background: none; border: 0; margin: 0; cursor: pointer;
   width: 100%; text-align: left;
@@ -129,10 +156,12 @@ button, input, select { font: inherit; color: inherit; }
 }
 .pick:hover { background: var(--hover); }
 .maps li.is-selected .pick { background: var(--selected); box-shadow: inset 3px 0 0 var(--ink); }
+.pick .nm { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
 .pick .name {
   font-size: 0.9375rem; font-weight: 520; font-variation-settings: "wdth" 76;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+.pick .star { flex: none; font-size: 0.8125rem; }
 .pick .n { text-align: right; font-size: 0.875rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .strip { display: block; width: 100%; height: 18px; image-rendering: pixelated; }
 .maps .btn { align-self: center; margin-right: 2px; }
@@ -140,11 +169,15 @@ button, input, select { font: inherit; color: inherit; }
 .footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--rule); font-size: 0.875rem; color: var(--ink-2); max-width: 75ch; }
 
 /* ---------- dock ---------- */
+.dock-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .dock h2 {
   margin: 0; font-size: 1.75rem; font-weight: 760; line-height: 1.1;
   font-variation-settings: "wdth" 80; overflow-wrap: anywhere;
 }
-.meta { margin: 4px 0 16px; color: var(--ink-2); font-size: 0.9375rem; }
+.dock-head .btn { flex: none; margin-top: 2px; }
+.meta { margin: 4px 0 6px; color: var(--ink-2); font-size: 0.9375rem; }
+.uses { margin: 0 0 14px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font-size: 0.875rem; color: var(--ink-2); }
+.uses .chip { font-size: 0.8125rem; padding: 1px 7px; }
 .field-wrap { margin: 0; }
 #field { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #fff; }
 .seg { border: 0; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0; }
@@ -153,14 +186,18 @@ button, input, select { font: inherit; color: inherit; }
 .seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 .seg span {
   display: block; padding: 5px 10px; font-size: 0.875rem; font-weight: 560;
-  font-variation-settings: "wdth" 88; border: 1px solid var(--rule); margin-left: -1px;
+  font-variation-settings: "wdth" 88; border: 1px solid var(--rule); margin: 0 0 -1px -1px;
 }
 .seg input:checked + span { background: var(--ink); color: var(--surround); border-color: var(--ink); }
 .seg input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+.ctrl { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 0.875rem; color: var(--ink-2); }
 .field-note { margin: 8px 0 0; font-size: 0.875rem; color: var(--ink-2); min-height: 2.6em; }
 #result { margin-top: 14px; height: 26px; }
 .result-meta { margin: 6px 0 0; font-size: 0.875rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .result-meta.is-error { color: var(--error); font-weight: 600; }
+.verdicts { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 8px 0 0; font-size: 0.875rem; }
+.v { font-weight: 620; white-space: nowrap; }
+.v-good { color: var(--good); } .v-fair { color: var(--warn); } .v-poor { color: var(--error); } .v-info { color: var(--ink-2); font-weight: 500; }
 
 .edits { margin-top: 20px; border-top: 1px solid var(--ink); }
 .edit { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) 4.25rem; align-items: center; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--rule); }
@@ -178,6 +215,52 @@ button, input, select { font: inherit; color: inherit; }
 .code pre { margin: 0; padding: 12px; overflow-x: auto; }
 .code code { font-family: var(--mono); font-size: 0.875rem; line-height: 1.55; white-space: pre; }
 
+/* ---------- diagnostics ---------- */
+.diag { margin-top: 28px; border-top: 1px solid var(--ink); padding-top: 12px; scroll-margin-top: 12px; }
+.diag h3 { margin: 0; font-size: 1.125rem; font-weight: 720; font-variation-settings: "wdth" 100; }
+.diag .sub { margin: 2px 0 8px; font-size: 0.875rem; color: var(--ink-2); }
+.lchart { display: block; width: 100%; height: 96px; }
+.checks { margin: 10px 0 0; display: grid; grid-template-columns: 6.75rem minmax(0, 1fr); }
+.checks dt, .checks dd { margin: 0; padding: 7px 0; border-bottom: 1px solid var(--rule); font-size: 0.875rem; }
+.checks dt { font-weight: 600; font-variation-settings: "wdth" 90; padding-right: 8px; }
+.checks dd .v { margin-right: 6px; }
+.sw { display: inline-block; width: 0.95em; height: 0.95em; vertical-align: -0.12em; margin-right: 2px; border: 1px solid rgba(0, 0, 0, 0.3); }
+.method { margin-top: 12px; font-size: 0.8125rem; color: var(--ink-2); }
+.method summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+.method p { margin: 6px 0 0; }
+
+/* ---------- compare tray ---------- */
+.tray { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: #F3F4F5; border-top: 1px solid var(--ink); box-shadow: 0 -6px 16px rgba(30, 35, 41, 0.08); }
+.tray-in { max-width: 1480px; margin: 0 auto; padding: 10px 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.tray-lbl { font-weight: 650; font-size: 0.9375rem; }
+.tray-items { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 auto; min-width: 0; }
+.tray-items li { display: flex; align-items: center; gap: 6px; border: 1px solid var(--rule); background: #fff; padding: 0 0 0 6px; font-size: 0.875rem; max-width: 100%; }
+.tray-items canvas { width: 48px; height: 12px; flex: none; image-rendering: pixelated; }
+.tray-items .tn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variation-settings: "wdth" 80; }
+.tray-items .btn { padding: 3px 8px; }
+.tray-msg { font-size: 0.875rem; color: var(--error); font-weight: 600; }
+
+/* ---------- compare dialog ---------- */
+dialog.cmp { width: min(1440px, 96vw); max-width: none; max-height: 94vh; padding: 0; border: 1px solid var(--ink); background: var(--surround); color: var(--ink); }
+dialog.cmp::backdrop { background: rgba(20, 24, 28, 0.6); }
+.cmp-head { position: sticky; top: 0; z-index: 1; background: var(--surround); display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 14px 24px; border-bottom: 1px solid var(--rule); }
+.cmp-head h2 { margin: 0 auto 0 0; font-size: 1.5rem; font-weight: 760; font-variation-settings: "wdth" 100; }
+.cmp-head label { font-size: 0.875rem; color: var(--ink-2); display: flex; align-items: center; gap: 8px; }
+.cmp-note { margin: 0; padding: 10px 24px 0; font-size: 0.875rem; color: var(--ink-2); }
+.cmp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px; padding: 16px 24px 28px; }
+.panel { min-width: 0; }
+.panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.panel h3 { margin: 0; font-size: 1.125rem; font-weight: 720; font-variation-settings: "wdth" 80; overflow-wrap: anywhere; line-height: 1.2; }
+.panel .pmeta { margin: 2px 0 8px; font-size: 0.8125rem; color: var(--ink-2); }
+.panel .pfield { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #fff; }
+.panel .strip { height: 16px; margin-top: 8px; }
+.panel .lchart { height: 72px; margin-top: 10px; }
+.panel .verdicts { margin-top: 6px; display: grid; gap: 2px; }
+.panel .verdicts .v { white-space: normal; }
+.panel-actions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.panel-actions .btn { padding: 4px 8px; }
+.cmp-empty { border: 1px dashed var(--ink-2); display: grid; place-items: center; text-align: center; padding: 24px; font-size: 0.9375rem; color: var(--ink-2); min-height: 180px; }
+
 /* ---------- small screens ---------- */
 @media (max-width: 980px) {
   .page { grid-template-columns: 1fr; grid-template-rows: auto; grid-template-areas: "head" "dock" "list"; }
@@ -185,16 +268,21 @@ button, input, select { font: inherit; color: inherit; }
   .catalogue { border-right: 0; padding: 28px 20px 56px; border-top: 1px solid var(--rule); }
   .dock { position: static; height: auto; overflow: visible; padding: 0 20px 32px; }
   .getit { margin-bottom: 28px; }
+  .tray-in { padding: 8px 20px; }
 }
 @media (max-width: 620px) {
   .seg legend { float: none; width: 100%; margin: 0 0 6px; padding: 0; }
-  .seg label { flex: 1 1 0; text-align: center; }
+  .seg label { flex: 1 1 30%; text-align: center; }
   .seg span { padding: 6px 4px; }
   .pick { grid-template-columns: minmax(0, 1fr) 3rem; grid-template-areas: "name n" "strip strip"; row-gap: 6px; }
-  .pick .name { grid-area: name; }
+  .pick .nm { grid-area: name; }
   .pick .n { grid-area: n; }
   .pick .strip { grid-area: strip; }
+  .maps .btn { padding: 6px 8px; }
   .edit { grid-template-columns: 5.5rem minmax(0, 1fr) 4.25rem; }
+  .facet { flex-direction: column; gap: 4px; }
+  .cmp-head { padding: 12px 16px; }
+  .cmp-grid { padding: 12px 16px 24px; }
 }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 </style>
@@ -204,7 +292,7 @@ button, input, select { font: inherit; color: inherit; }
     <header class="masthead">
       <h1>nitincolors</h1>
       <canvas class="brandstrip" id="brandstrip" width="256" height="1" aria-hidden="true"></canvas>
-      <p class="lede"><span id="total"></span> colour tables for Matplotlib, from NCAR NCL to cmocean. Click any map to preview it on a test field, edit it, and copy the code.</p>
+      <p class="lede"><span id="total"></span> colour tables for Matplotlib, from NCAR NCL to cmocean. Search by name, colour or use (rainfall, temperature, topography), check any map for even steps and colour-blind readers, compare up to four side by side, and copy the code.</p>
       <div class="getit">
         <div class="install">
           <code>pip install nitincolors</code>
@@ -225,6 +313,13 @@ button, input, select { font: inherit; color: inherit; }
       <label class="toggle"><input type="checkbox" id="revAll"> Show reversed (<code>_r</code>)</label>
       <p class="count" id="count" aria-live="polite"></p>
     </div>
+    <div class="facets">
+      <div class="facet" role="group" aria-labelledby="fType"><span class="facet-lbl" id="fType">Type</span><div class="chips" id="typeChips"></div></div>
+      <div class="facet" role="group" aria-labelledby="fUse"><span class="facet-lbl" id="fUse">Use</span><div class="chips" id="useChips"></div></div>
+      <div class="facet" role="group" aria-labelledby="fCheck"><span class="facet-lbl" id="fCheck">Check</span><div class="chips" id="checkChips"></div></div>
+    </div>
+    <p class="facet-note" id="facetNote" hidden></p>
+    <p class="hint" id="hint" hidden></p>
     <nav aria-label="Collections"><ul class="jump" id="jump"></ul></nav>
 
     <div id="collections"></div>
@@ -232,23 +327,30 @@ button, input, select { font: inherit; color: inherit; }
 
     <footer class="footer">
       <p>The colour tables belong to their original projects, listed in <a href="https://github.com/Lohannitin/nitincolors/blob/main/CREDITS.md">CREDITS.md</a>. Please credit the source collection when you publish a figure. nitincolors is based on Pratiman Patel's <a href="https://github.com/pratiman-91/colormaps">colormaps</a> package, MIT licence.</p>
+      <p>Types follow each collection's own classification where it has one; the others are measured from their lightness profile. Groups list tables made for a use and maps that follow its usual colours. Both are guides: check the diagnostics before you publish.</p>
     </footer>
   </main>
 
   <aside class="dock" aria-label="Preview and edit">
-    <h2 id="selName">MPL_terrain</h2>
+    <div class="dock-head">
+      <h2 id="selName">MPL_terrain</h2>
+      <button class="btn btn-line" type="button" id="dockCompare" aria-pressed="false">Compare</button>
+    </div>
     <p class="meta" id="selMeta"></p>
+    <p class="uses" id="selUses" hidden></p>
 
     <figure class="field-wrap">
       <canvas id="field" width="480" height="270" role="img" aria-label="Test field painted with the selected colormap"></canvas>
       <fieldset class="seg" id="fieldPicker">
         <legend>Test field</legend>
       </fieldset>
+      <div class="ctrl"><label for="vision">Vision</label><select class="sel" id="vision"></select></div>
       <p class="field-note" id="fieldNote"></p>
     </figure>
 
     <canvas class="strip" id="result" width="256" height="1" aria-hidden="true"></canvas>
     <p class="result-meta" id="resultMeta" aria-live="polite"></p>
+    <p class="verdicts" id="verdicts"></p>
 
     <div class="code">
       <div class="code-head"><span>Python</span><button class="btn" type="button" id="copyCode">Copy code</button></div>
@@ -291,8 +393,44 @@ button, input, select { font: inherit; color: inherit; }
       </div>
     </div>
 
+    <section class="diag" id="diag" aria-labelledby="diagTitle">
+      <h3 id="diagTitle" tabindex="-1">Diagnostics</h3>
+      <p class="sub" id="diagSub"></p>
+      <canvas class="lchart" id="lchart" role="img" aria-label="Lightness profile of the selected colormap"></canvas>
+      <dl class="checks" id="checks"></dl>
+      <details class="method">
+        <summary>How these are measured</summary>
+        <p>Lightness is CIELAB L*. Colour differences (ΔE′) are measured in CAM02-UCS (Luo et al. 2006), the space viscm uses.</p>
+        <p><b>Uniformity.</b> A map counts as perceptually uniform when the colour difference between neighbouring steps varies by at most 25 % (CAM02-UCS, the criterion of viscm, cmocean and Crameri), or its lightness steps vary by at most 15 % (CIELAB, the criterion of Kovesi's CET maps).</p>
+        <p><b>Colour vision.</b> Full deuteranopia, protanopia and tritanopia are simulated with the matrices of Machado et al. (2009); greyscale keeps each colour's luminance. A map counts as colour-blind friendly when, under deuteranopia and protanopia, any two values at least a quarter of the range apart stay at least 10 ΔE′ apart (or keep 80 % of the difference normal vision sees), and tritanopia stays above 5. For categorical palettes every pair of colours is checked.</p>
+        <p>These are screening tests on the colour table alone. Check your own figure too.</p>
+      </details>
+    </section>
   </aside>
 </div>
+
+<div class="tray" id="tray" role="region" aria-label="Comparison" hidden>
+  <div class="tray-in">
+    <span class="tray-lbl" id="trayLbl">Compare</span>
+    <ul class="tray-items" id="trayItems" aria-labelledby="trayLbl"></ul>
+    <span class="tray-msg" id="trayMsg" role="status"></span>
+    <button class="btn btn-solid" type="button" id="trayOpen">Compare</button>
+    <button class="btn" type="button" id="trayClear">Clear</button>
+  </div>
+</div>
+
+<dialog class="cmp" id="cmp" aria-labelledby="cmpTitle">
+  <div class="cmp-head">
+    <h2 id="cmpTitle">Compare</h2>
+    <label>Test field <select class="sel" id="cmpField"></select></label>
+    <label>Vision <select class="sel" id="cmpVision"></select></label>
+    <button class="btn" type="button" id="cmpCode">Copy code</button>
+    <button class="btn" type="button" id="cmpLink">Copy link</button>
+    <button class="btn btn-line" type="button" id="cmpClose">Close</button>
+  </div>
+  <p class="cmp-note" id="cmpNote"></p>
+  <div class="cmp-grid" id="cmpGrid"></div>
+</dialog>
 <p class="visually-hidden" id="announce" aria-live="polite"></p>
 
 <script>
@@ -383,11 +521,211 @@ const Model = (() => {
 })();
 // MODEL END
 
+// COLOUR START — colour science for the diagnostics, comparison and vision modes.
+// Constants follow colorspacious 1.1.2, the library behind viscm: sRGB with a D65
+// white, CIECAM02 (average surround, L_A = 64/π/5, Y_b = 20) mapped to CAM02-UCS
+// (Luo et al. 2006), and the Machado et al. (2009) matrices for full dichromacy.
+const Colour = (() => {
+  const lin = c => c < 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  const gam = c => c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055;
+  const clip = x => x < 0 ? 0 : x > 1 ? 1 : x;
+  const mv = (M, x, y, z) => [M[0]*x + M[1]*y + M[2]*z, M[3]*x + M[4]*y + M[5]*z, M[6]*x + M[7]*y + M[8]*z];
+  const XYZ = [0.4123955889674142, 0.3575834307637148, 0.18049264738170157,
+               0.21258623078559552, 0.715170303703411, 0.0722004986433362,
+               0.019297215491746938, 0.11918386458084851, 0.9504971251315798];
+  const WP = [95.047, 100, 108.883];
+  const xyz = (r, g, b) => mv(XYZ, 100 * lin(r), 100 * lin(g), 100 * lin(b));
+  const f = t => t > 216 / 24389 ? Math.cbrt(t) : t * 841 / 108 + 4 / 29;
+  function lab(r, g, b) {
+    const [X, Y, Z] = xyz(r, g, b), fy = f(Y / WP[1]);
+    return [116 * fy - 16, 500 * (f(X / WP[0]) - fy), 200 * (fy - f(Z / WP[2]))];
+  }
+  const MCAT = [0.7328, 0.4296, -0.1624, -0.7036, 1.6975, 0.0061, 0.003, 0.0136, 0.9834];
+  const MHPE = [0.7409790970135309, 0.21802515567573566, 0.04100574731073359,     // M_HPE · M_CAT02⁻¹
+                0.28535329168588014, 0.6242015741188158, 0.0904451341953042,
+                -0.009627608738429355, -0.00569803121611342, 1.0153256399545427];
+  const LA = 64 / Math.PI / 5, YB = 20, SURR_C = 0.69, NC = 1;
+  const RGBw = mv(MCAT, ...WP);
+  const D = clip(1 - (1 / 3.6) * Math.exp((-LA - 42) / 92));
+  const DRGB = RGBw.map(x => D * WP[1] / x + 1 - D);
+  const k4 = (1 / (5 * LA + 1)) ** 4;
+  const FL = 0.2 * k4 * 5 * LA + 0.1 * (1 - k4) ** 2 * Math.cbrt(5 * LA);
+  const n = YB / WP[1], z = 1.48 + Math.sqrt(n), Nbb = 0.725 * n ** -0.2;
+    const Aw = (() => { const p = mv(MHPE, RGBw[0] * DRGB[0], RGBw[1] * DRGB[1], RGBw[2] * DRGB[2]).map(v => { const t = (FL * v / 100) ** 0.42; return 400 * t / (t + 27.13) + 0.1; });
+                      return (2 * p[0] + p[1] + p[2] / 20 - 0.305) * Nbb; })();
+  const CFAC = (1.64 - 0.29 ** n) ** 0.73, FL4 = FL ** 0.25;
+  // sRGB in [0, 1] -> CAM02-UCS [J', a', b']; Euclidean distance there is ΔE'
+  const pa = v => { const s = v < 0 ? -1 : v > 0 ? 1 : 0, t = (FL * s * v / 100) ** 0.42; return s * 400 * t / (t + 27.13) + 0.1; };
+  function ucs(r, g, b) {
+    const R = lin(r) * 100, G = lin(g) * 100, B = lin(b) * 100;
+    const X = XYZ[0]*R + XYZ[1]*G + XYZ[2]*B, Y = XYZ[3]*R + XYZ[4]*G + XYZ[5]*B, Z = XYZ[6]*R + XYZ[7]*G + XYZ[8]*B;
+    const c0 = (MCAT[0]*X + MCAT[1]*Y + MCAT[2]*Z) * DRGB[0], c1 = (MCAT[3]*X + MCAT[4]*Y + MCAT[5]*Z) * DRGB[1],
+          c2 = (MCAT[6]*X + MCAT[7]*Y + MCAT[8]*Z) * DRGB[2];
+    const p0 = pa(MHPE[0]*c0 + MHPE[1]*c1 + MHPE[2]*c2), p1 = pa(MHPE[3]*c0 + MHPE[4]*c1 + MHPE[5]*c2),
+          p2 = pa(MHPE[6]*c0 + MHPE[7]*c1 + MHPE[8]*c2);
+    const a = p0 - 12 * p1 / 11 + p2 / 11, bb = (p0 + p1 - 2 * p2) / 9, h = Math.atan2(bb, a);
+    const A = Math.max(0, (2 * p0 + p1 + p2 / 20 - 0.305) * Nbb);
+    const J = 100 * (A / Aw) ** (SURR_C * z);
+    const t = (12500 / 13) * NC * Nbb * (Math.cos(h + 2) + 3.8) * Math.sqrt(a * a + bb * bb) / (p0 + p1 + 21 / 20 * p2);
+    const M = t ** 0.9 * Math.sqrt(J / 100) * CFAC * FL4;
+    const Jp = 1.7 * J / (1 + 0.007 * J), Mp = Math.log(1 + 0.0228 * M) / 0.0228;
+    return [Jp, Mp * Math.cos(h), Mp * Math.sin(h)];
+  }
+  const CVD = {
+    deuteranopia: [0.367322, 0.860646, -0.227968, 0.280085, 0.672501, 0.047413, -0.01182, 0.04294, 0.968881],
+    protanopia: [0.152286, 1.052583, -0.204868, 0.114503, 0.786281, 0.099216, -0.003882, -0.048116, 1.051998],
+    tritanopia: [1.255528, -0.076749, -0.178779, -0.078411, 0.930809, 0.147602, 0.004733, 0.691367, 0.3039],
+  };
+  // How a list of colours (flat Float64Array of RGB triples) looks in a vision mode
+  function simulate(a, mode) {
+    if (!mode || mode === "normal") return a;
+    const o = new Float64Array(a.length), M = CVD[mode];
+    for (let i = 0; i < a.length; i += 3) {
+      const R = lin(a[i]), G = lin(a[i+1]), B = lin(a[i+2]);
+      if (!M) { o[i] = o[i+1] = o[i+2] = gam(clip(XYZ[3]*R + XYZ[4]*G + XYZ[5]*B)); continue; }   // greyscale: same luminance
+      const s = mv(M, R, G, B);
+      o[i] = gam(clip(s[0])); o[i+1] = gam(clip(s[1])); o[i+2] = gam(clip(s[2]));
+    }
+    return o;
+  }
+  return { lab, ucs, simulate, modes: ["normal", "greyscale", "deuteranopia", "protanopia", "tritanopia"] };
+})();
+// COLOUR END
+
+// DIAG START — scientific diagnostics of one colormap (needs Colour).
+// Colour differences are ΔE' in CAM02-UCS, the measure viscm uses.
+const Diag = (() => {
+  const SEP = 0.25;            // values this far apart (share of the range) must stay distinct
+  const dist2 = (p, i, j) => { const x = p[i*3] - p[j*3], y = p[i*3+1] - p[j*3+1], z = p[i*3+2] - p[j*3+2]; return x * x + y * y + z * z; };
+  const dist = (p, i, j) => Math.sqrt(dist2(p, i, j));
+  // The colours a reader actually sees: blocky tables collapse to their distinct
+  // colours (at the centre of each block); long smooth tables are sampled.
+  function colours(a, m) {
+    const N = a.length / 3, rgb = [], pos = [];
+    let s = 0;
+    for (let i = 1; i <= N; i++) {
+      if (i === N || Math.abs(a[i*3] - a[s*3]) + Math.abs(a[i*3+1] - a[s*3+1]) + Math.abs(a[i*3+2] - a[s*3+2]) > 1e-9) {
+        rgb.push(a[s*3], a[s*3+1], a[s*3+2]); pos.push(N === 1 ? 0.5 : (s + i - 1) / 2 / (N - 1)); s = i;
+      }
+    }
+    const k = pos.length;
+    if (k <= 64) return { rgb: Float64Array.from(rgb), pos, k, discrete: true };
+    const o = new Float64Array(m * 3), p = [];
+    for (let j = 0; j < m; j++) { const t = j / (m - 1), i = Math.round(t * (N - 1)); o[j*3] = a[i*3]; o[j*3+1] = a[i*3+1]; o[j*3+2] = a[i*3+2]; p.push(t); }
+    return { rgb: o, pos: p, k, discrete: false };
+  }
+  function toUcs(rgb) {
+    const n = rgb.length / 3, o = new Float64Array(n * 3);
+    for (let i = 0; i < n; i++) { const u = Colour.ucs(rgb[i*3], rgb[i*3+1], rgb[i*3+2]); o[i*3] = u[0]; o[i*3+1] = u[1]; o[i*3+2] = u[2]; }
+    return o;
+  }
+  function lightness(rgb) {
+    const n = rgb.length / 3, L = new Float64Array(n);
+    for (let i = 0; i < n; i++) L[i] = Colour.lab(rgb[i*3], rgb[i*3+1], rgb[i*3+2])[0];
+    return L;
+  }
+  // Closest pair of colours whose data values are >= SEP apart (all pairs for categorical maps)
+  function closest(u, pos, cyclic, categorical) {
+    const n = pos.length;
+    let best = Infinity, a = -1, b = -1;
+    for (let i = 0; i < n; i++) {
+      let j = i + 1;
+      if (!categorical && !cyclic) while (j < n && pos[j] - pos[i] < SEP - 1e-9) j++;   // positions ascend
+      for (; j < n; j++) {
+        if (!categorical && cyclic) { const s = pos[j] - pos[i]; if (Math.min(s, 1 - s) < SEP - 1e-9) continue; }
+        const d = dist2(u, i, j);
+        if (d < best) { best = d; a = i; b = j; }
+      }
+    }
+    return { de: Math.sqrt(best), a, b };
+  }
+  // profile: also return L* along the whole table (at most 256 points) for a chart
+  function analyse(a, type, profile = true) {
+    const cyclic = type === "cyclic", categorical = type === "categorical";
+    const P = colours(a, 65), U = P.discrete ? P : colours(a, 33);
+    const Ls = lightness(U.rgb);
+    let L = Ls;
+    if (profile) {
+      const N = a.length / 3, step = Math.max(1, Math.ceil(N / 256)), Lrgb = [];
+      for (let i = 0; i < N; i += step) Lrgb.push(a[i*3], a[i*3+1], a[i*3+2]);
+      if ((N - 1) % step) Lrgb.push(a[(N-1)*3], a[(N-1)*3+1], a[(N-1)*3+2]);
+      L = lightness(Float64Array.from(Lrgb));
+    }
+    const res = { type, k: P.k, discrete: P.discrete, L, Lmin: Math.min(...L), Lmax: Math.max(...L) };
+    // lightness direction changes (ignore wiggles under 2 L* units)
+    let dir = 0, turns = 0, ref = Ls[0];
+    for (let i = 1; i < Ls.length; i++) {
+      const d = Ls[i] - ref;
+      if (Math.abs(d) < 2) continue;
+      const sgn = Math.sign(d);
+      if (dir && sgn !== dir) turns++;
+      dir = sgn; ref = Ls[i];
+    }
+    res.turns = turns;
+    res.Lfirst = L[0]; res.Llast = L[L.length - 1];
+    // Perceptual uniformity. Two accepted definitions: even colour steps in
+    // CAM02-UCS (viscm, Matplotlib, cmocean, Crameri) or even CIELAB lightness
+    // steps (Kovesi's CET maps). A map passes if it meets either.
+    if (!categorical && U.pos.length >= 3) {
+      const u = toUcs(U.rgb), d = [], dl = [];
+      for (let i = 1; i < U.pos.length; i++) { d.push(dist(u, i - 1, i)); dl.push(Math.abs(Ls[i] - Ls[i - 1])); }
+      const cv = x => { const mu = x.reduce((p, q) => p + q, 0) / x.length;
+                        return mu > 1e-9 ? Math.sqrt(x.reduce((p, q) => p + (q - mu) ** 2, 0) / x.length) / mu : Infinity; };
+      const sorted = [...d].sort((p, q) => p - q), median = sorted[sorted.length >> 1];
+      const iMax = d.indexOf(sorted[sorted.length - 1]);
+      const cvE = cv(d), cvL = res.Lmax - res.Lmin >= 20 ? cv(dl) : Infinity;
+      const gE = cvE <= 0.25 ? 2 : cvE <= 0.4 ? 1 : 0, gL = cvL <= 0.15 ? 2 : cvL <= 0.25 ? 1 : 0;
+      res.steps = { cvE, cvL, grade: Math.max(gE, gL), by: gL > gE ? "lightness" : "colour", cv: gL > gE ? cvL : cvE,
+                    jump: median > 0 && sorted[sorted.length - 1] / median >= 3.5 ? (U.pos[iMax] + U.pos[iMax + 1]) / 2 : null };
+    }
+    // Vision checks: the closest pair of values a quarter of the range apart
+    // (any two colours, for categorical maps) in each vision mode.
+    res.vision = {};
+    if (P.k < 2) { res.cvdFriendly = false; res.uniform = false; return res; }   // a single colour
+    const base = toUcs(P.rgb);
+    for (const mode of Colour.modes) {
+      const u = mode === "normal" ? base : toUcs(Colour.simulate(P.rgb, mode));
+      const c = closest(u, P.pos, cyclic, categorical);
+      if (c.a < 0) { res.vision[mode] = null; continue; }
+      res.vision[mode] = { de: c.de, a: P.pos[c.a], b: P.pos[c.b], ia: c.a, ib: c.b,
+                           ca: Array.from(P.rgb.subarray(c.a * 3, c.a * 3 + 3)),
+                           cb: Array.from(P.rgb.subarray(c.b * 3, c.b * 3 + 3)) };
+    }
+    if (!res.vision.normal) { res.cvdFriendly = false; res.uniform = !!res.steps && res.steps.grade === 2; return res; }
+    // Verdicts: 2 good, 1 fair, 0 poor. Values a quarter of the range apart (any
+    // two colours, for categorical maps) should stay >= 10 ΔE' apart; a vision
+    // mode is also fine when it keeps 80 % of what normal vision sees.
+    const normal = res.vision.normal.de;
+    for (const mode of Colour.modes) {
+      const v = res.vision[mode];
+      v.grade = v.de >= 10 || (mode !== "normal" && v.de >= 0.8 * normal) ? 2 : v.de >= 5 ? 1 : 0;
+    }
+    // greyscale is expected to fold diverging and cyclic maps onto themselves
+    res.vision.greyscale.expected = type === "diverging" || type === "cyclic";
+    res.cvdFriendly = res.vision.deuteranopia.grade === 2 && res.vision.protanopia.grade === 2
+                      && res.vision.tritanopia.grade >= 1 && normal >= 5;
+    res.uniform = !!res.steps && res.steps.grade === 2;
+    return res;
+  }
+  return { analyse, SEP };
+})();
+// DIAG END
+
 // ---------- data ----------
+const TYPES = DATA.types, GROUPS = DATA.groups;
+const typeIndex = Object.fromEntries(TYPES.map((t, i) => [t.key, i]));
+// "BlueWhiteOrangeRed" -> blue white orange red; "temp_19lev" -> temp 19 lev
+const splitWords = n => n.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/([A-Za-z])(\d)/g, "$1 $2")
+                         .replace(/(\d)([A-Za-z])/g, "$1 $2").toLowerCase().split(/[\s_]+/).filter(Boolean);
 const maps = [];
 for (const col of DATA.collections) {
-  col.items = col.maps.map(([name, hex, plain]) => {
-    const m = { name, col, plain: !!plain, hex, _rgb: null };
+  col.items = col.maps.map(([name, hex, plain, ti, groups, words, basis]) => {
+    const m = { name, col, plain: !!plain, hex, _rgb: null, ti, type: TYPES[ti].key, basis,
+                // group index * 4 + reversed * 2 + by colour rule (see docs/build_site.py)
+                groups: groups.map(c => ({ g: c >> 2, rev: !!(c & 2), rule: !!(c & 1) })),
+                words: words ? words.split(" ") : [], lname: name.toLowerCase(), nameWords: splitWords(name),
+                lcol: `${col.key} ${col.label}`.toLowerCase(), check: null };
+    m.groupSet = new Set(m.groups.map(x => x.g));
     Object.defineProperty(m, "rgb", { get() { return this._rgb || (this._rgb = Model.decode(this.hex)); } });
     maps.push(m);
     return m;
@@ -396,6 +734,19 @@ for (const col of DATA.collections) {
 const total = maps.length;
 const accessor = m => m.plain ? `nitincolors.${m.name}` : `nitincolors.${m.col.key}.${m.name}`;
 const hashOf = (m, rev) => (m.plain ? m.name : `${m.col.key}.${m.name}`) + (rev ? "_r" : "");
+function parseRef(s) {   // "MPL_terrain", "cartocolors.fall_r" -> { m, rev }
+  const find = x => x.includes(".")
+    ? maps.find(m => `${m.col.key}.${m.name}` === x)
+    : maps.find(m => m.plain && m.name === x);
+  let m = find(s), rev = false;
+  if (!m && s.endsWith("_r")) { m = find(s.slice(0, -2)); rev = !!m; }
+  return m ? { m, rev } : null;
+}
+const sourceOf = m => m.col.key !== "ncar_ncl" ? m.col.label : m.name.startsWith("cmocean_") ? "cmocean" : "Matplotlib";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const schedule = f => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 400 }) : setTimeout(f, 16);
 
 // ---------- drawing ----------
 function paintStrip(canvas, a, rev = false) {
@@ -408,6 +759,44 @@ function paintStrip(canvas, a, rev = false) {
     img.data[i*4+2] = Math.round(a[j+2] * 255); img.data[i*4+3] = 255;
   }
   ctx.putImageData(img, 0, 0);
+}
+const toHex = (r, g, b) => "#" + [r, g, b].map(v => Math.round(Math.min(1, Math.max(0, v)) * 255).toString(16).padStart(2, "0")).join("");
+// Lightness (CIELAB L*) along the map, drawn in the map's own colours
+function drawLightness(canvas, a) {
+  const dpr = window.devicePixelRatio || 1, W = canvas.clientWidth, H = canvas.clientHeight;
+  if (!W || !H || !a) return;
+  canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const left = 24, right = 3, top = 5, w = W - left - right, h = H - 10, y = L => top + h * (1 - L / 100);
+  ctx.font = "10px system-ui, sans-serif"; ctx.textBaseline = "middle"; ctx.lineWidth = 1;
+  for (const L of [0, 50, 100]) {
+    ctx.strokeStyle = "#C7CCD1"; ctx.beginPath();
+    ctx.moveTo(left, Math.round(y(L)) + 0.5); ctx.lineTo(W - right, Math.round(y(L)) + 0.5); ctx.stroke();
+    ctx.fillStyle = "#59626D"; ctx.fillText(String(L), 0, y(L));
+  }
+  const N = Model.len(a), step = Math.max(1, Math.ceil(N / 256)), idx = [];
+  for (let i = 0; i < N; i += step) idx.push(i);
+  if (idx[idx.length - 1] !== N - 1) idx.push(N - 1);
+  const L = idx.map(i => Colour.lab(a[i*3], a[i*3+1], a[i*3+2])[0]);
+  const blocks = N <= 64;             // a short table: one level step per colour
+  const x = (k, end) => blocks ? left + w * (idx[k] + (end ? 1 : 0)) / N : left + w * idx[k] / Math.max(1, N - 1);
+  ctx.lineJoin = ctx.lineCap = "round";
+  ctx.strokeStyle = "#1E2329"; ctx.lineWidth = 5; ctx.beginPath();
+  idx.forEach((_, k) => {
+    if (k) ctx.lineTo(x(k, false), y(L[k])); else ctx.moveTo(x(k, false), y(L[k]));
+    if (blocks) ctx.lineTo(x(k, true), y(L[k]));
+  });
+  ctx.stroke();
+  ctx.lineWidth = 3;
+  for (let k = 0; k < idx.length; k++) {
+    const i = idx[k];
+    ctx.strokeStyle = toHex(a[i*3], a[i*3+1], a[i*3+2]);
+    ctx.beginPath();
+    if (blocks) { ctx.moveTo(x(k, false), y(L[k])); ctx.lineTo(x(k, true), y(L[k])); }
+    else if (k + 1 < idx.length) { ctx.moveTo(x(k, false), y(L[k])); ctx.lineTo(x(k + 1, false), y(L[k + 1])); }
+    ctx.stroke();
+  }
 }
 
 // ---------- test fields (computed once) ----------
@@ -473,6 +862,36 @@ const FIELDS = {
       return normalise(f, -m, m);
     },
   },
+  phase: {
+    label: "Phase",
+    note: "Angles that wrap round, as in wind direction or tidal phase. A cyclic map hides the join where 1 meets 0; any other map shows a hard edge there.",
+    make() {
+      const f = new Float32Array(FW * FH), vortex = [[0.24, 0.62, 1], [0.55, 0.3, -1], [0.8, 0.68, 1]];
+      for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) {
+        const u = x / FW, v = y / FW;
+        let a = 1.2 * u;                                    // a gentle trend, in turns
+        for (const [cx, cy, s] of vortex) a += s * Math.atan2(v - cy * FH / FW, u - cx) / (2 * Math.PI);
+        f[y * FW + x] = a - Math.floor(a);
+      }
+      return f;
+    },
+  },
+  classes: {
+    label: "Classes",
+    note: "Eight classes, as on a land-cover map. Neighbouring regions should be easy to tell apart; a sequential map makes them look ranked, which classes are not.",
+    make() {
+      const r = rng(97), seeds = [];
+      for (let j = 0; j < 4; j++) for (let i = 0; i < 6; i++)          // neighbours always get different classes
+        seeds.push([(i + 0.2 + 0.6 * r()) / 6 * FW, (j + 0.2 + 0.6 * r()) / 4 * FH, (j * 6 + i) % 8]);
+      const f = new Float32Array(FW * FH);
+      for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) {
+        let best = Infinity, c = 0;
+        for (const [sx, sy, k] of seeds) { const d = (x - sx) ** 2 + (y - sy) ** 2; if (d < best) { best = d; c = k; } }
+        f[y * FW + x] = (c + 0.5) / 8;
+      }
+      return f;
+    },
+  },
   ramp: {
     label: "Ramp test",
     note: "Kovesi's test: ripples on a ramp. They should stay equally visible across the width. Flat or jumpy bands mean the map hides or invents detail.",
@@ -488,26 +907,108 @@ const FIELDS = {
 };
 const fieldCache = {};
 const getField = k => fieldCache[k] || (fieldCache[k] = FIELDS[k].make());
-
-const fieldCanvas = document.getElementById("field");
-const fctx = fieldCanvas.getContext("2d");
-const fimg = fctx.createImageData(FW, FH);
-function paintField(a, key) {
-  const f = getField(key), N = Model.len(a), d = fimg.data;
+function paintField(ctx, img, a, key) {
+  const f = getField(key), N = Model.len(a), d = img.data;
   for (let i = 0; i < f.length; i++) {
     const j = Math.min(Math.floor(f[i] * N), N - 1) * 3;
     d[i*4] = a[j] * 255; d[i*4+1] = a[j+1] * 255; d[i*4+2] = a[j+2] * 255; d[i*4+3] = 255;
   }
-  fctx.putImageData(fimg, 0, 0);
+  ctx.putImageData(img, 0, 0);
+}
+const fieldCanvas = $("field"), fctx = fieldCanvas.getContext("2d"), fimg = fctx.createImageData(FW, FH);
+
+const VISION = {
+  normal: { label: "Normal colour vision", short: "Normal vision", note: "" },
+  greyscale: { label: "Greyscale (print)", short: "Greyscale", note: "Greyscale: each colour keeps its luminance, as on a black-and-white printout." },
+  deuteranopia: { label: "Deuteranopia (no green cones)", short: "Deuteranopia", note: "Simulated deuteranopia, the strongest form of the most common colour-vision deficiency (Machado et al. 2009)." },
+  protanopia: { label: "Protanopia (no red cones)", short: "Protanopia", note: "Simulated protanopia, the other red–green deficiency (Machado et al. 2009)." },
+  tritanopia: { label: "Tritanopia (no blue cones)", short: "Tritanopia", note: "Simulated tritanopia, a rare blue–yellow deficiency (Machado et al. 2009)." },
+};
+
+// ---------- search ----------
+// A word can name a use (rainfall), a type (diverging), a colour (blue) or part of
+// a map's name. Phrases ("temperature anomaly") are matched first.
+const COLOURS = ["black", "grey", "white", "red", "pink", "orange", "brown", "yellow", "green", "teal", "blue", "purple"];
+const COLOUR_ALIAS = { gray: "grey", cyan: "teal", turquoise: "teal", aqua: "teal", violet: "purple", magenta: "purple",
+                       lilac: "purple", lavender: "purple", navy: "blue", maroon: "red", crimson: "red", gold: "yellow", tan: "brown" };
+const VOCAB = new Map();
+const vocab = w => { if (!VOCAB.has(w)) VOCAB.set(w, { groups: [], types: [], colour: null }); return VOCAB.get(w); };
+GROUPS.forEach((g, i) => g.words.forEach(w => vocab(w).groups.push(i)));
+TYPES.forEach((t, i) => t.words.forEach(w => vocab(w).types.push(i)));
+COLOURS.forEach(c => { vocab(c).colour = c; });
+for (const [w, c] of Object.entries(COLOUR_ALIAS)) vocab(w).colour = c;
+// teal is blue-green: people call it either
+const NEAR = { green: ["green", "teal"], blue: ["blue", "teal"] };
+const PHRASES = [...VOCAB.keys()].filter(w => w.includes(" ")).sort((p, q) => q.length - p.length);
+const WORDS = [...VOCAB.keys()].filter(w => !w.includes(" "));
+let DICTIONARY = null;   // for "did you mean", built on first use
+
+function compileQuery(raw) {
+  let q = ` ${raw.toLowerCase().replace(/[‐-―,;/+&|-]/g, " ").replace(/\s+/g, " ").trim()} `;
+  const toks = [];
+  for (const p of PHRASES) {
+    const k = ` ${p} `;
+    while (q.includes(k)) { q = q.replace(k, " "); toks.push(p); }
+  }
+  toks.push(...q.trim().split(" ").filter(Boolean));
+  const tests = [], groups = new Set();
+  for (const w of toks) {
+    const v = VOCAB.get(w);
+    if (v) {   // a known word: its group, type or colour, or the same word in a name
+      v.groups.forEach(g => groups.add(g));
+      const cs = v.colour === null ? [] : NEAR[v.colour] || [v.colour];
+      tests.push({ w, t: m => v.groups.some(g => m.groupSet.has(g)) || v.types.includes(m.ti) || m.nameWords.includes(w)
+                              || (cs.length > 0 && (cs.some(c => m.words.includes(c)) || m.lname.includes(w))) });
+    } else {   // part of a name or collection, or the start of a known word
+      const base = w.length > 2 && w.endsWith("_r") ? w.slice(0, -2) : w;
+      const pre = w.length >= 3 ? WORDS.filter(x => x.startsWith(w)).map(x => VOCAB.get(x)) : [];
+      const pg = [...new Set(pre.flatMap(x => x.groups))], pt = new Set(pre.flatMap(x => x.types));
+      const pc = [...new Set(pre.map(x => x.colour).filter(Boolean))];
+      if (w.length >= 4) pg.forEach(g => groups.add(g));   // "rainfal" already means rainfall
+      tests.push({ w, t: m => m.lname.includes(base) || m.lcol.includes(w) || pg.some(g => m.groupSet.has(g))
+                              || pt.has(m.ti) || pc.some(c => m.words.includes(c)) });
+    }
+  }
+  return { toks, tests, groups, test: m => tests.every(x => x.t(m)) };
+}
+function levenshtein(a, b) {
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+// For each word that matches nothing, the closest word the search knows
+function suggestions(Q) {
+  DICTIONARY = DICTIONARY || [...new Set([...WORDS, ...DATA.collections.map(c => c.key),
+    ...maps.flatMap(m => m.nameWords.filter(w => w.length > 3 && !/\d/.test(w)))])];
+  const out = [];
+  for (const x of Q.tests) {
+    if (x.w.length < 3 || maps.some(x.t)) continue;
+    const limit = x.w.length >= 6 ? 2 : 1;
+    let best = null;
+    for (const d of DICTIONARY) {
+      if (Math.abs(d.length - x.w.length) > limit) continue;
+      const k = levenshtein(x.w, d);
+      if (k <= limit && (!best || k < best[1])) best = [d, k];
+    }
+    if (best) out.push([x.w, best[0]]);
+  }
+  return out;
 }
 
 // ---------- catalogue ----------
-const $ = id => document.getElementById(id);
 $("total").textContent = total.toLocaleString("en");
-$("q").placeholder = `Search ${total} colormaps, e.g. terrain, GMT, rain`;
-
+$("q").placeholder = `Search ${total} colormaps: rainfall, blue white, terrain…`;
+const filters = { type: "", use: "", checks: new Set() };
+const CHECKS = [
+  { key: "uniform", label: "Perceptually uniform", about: "Even steps: equal data steps look equally different" },
+  { key: "cvd", label: "Colour-blind friendly", about: "Distant values stay distinct under simulated deuteranopia, protanopia and tritanopia" },
+];
 const rows = [];
-const container = $("collections"), jump = $("jump");
+const container = $("collections"), jump = $("jump"), sections = [];
 for (const col of DATA.collections) {
   const sec = document.createElement("section");
   sec.className = "collection"; sec.id = `c-${col.key}`;
@@ -519,12 +1020,14 @@ for (const col of DATA.collections) {
   const frag = document.createDocumentFragment();
   for (const m of col.items) {
     const li = document.createElement("li");
-    li.innerHTML = `<button class="pick" type="button"><span class="name"></span><canvas class="strip" height="1"></canvas><span class="n"></span></button><button class="btn copy" type="button">Copy</button>`;
+    li.innerHTML = `<button class="pick" type="button"><span class="nm"><span class="name"></span><span class="star" hidden>★</span></span><canvas class="strip" height="1"></canvas><span class="n"></span></button><button class="btn cmp" type="button" aria-pressed="false">Compare</button><button class="btn copy" type="button">Copy</button>`;
     li.querySelector(".n").textContent = m.hex.length / 6;
-    const row = { m, li, name: li.querySelector(".name"), strip: li.querySelector("canvas"), copy: li.querySelector(".copy"), section: sec,
-                  key: (m.name + " " + col.label + " " + col.key).toLowerCase() };
-    li.querySelector(".pick").addEventListener("click", () => select(m, revAll.checked));
-    row.copy.addEventListener("click", e => copy(row.copy, accessor(m) + (revAll.checked ? "_r" : "")));
+    const row = { m, li, name: li.querySelector(".name"), star: li.querySelector(".star"), strip: li.querySelector("canvas"),
+                  copy: li.querySelector(".copy"), cmp: li.querySelector(".cmp"), section: sec, flip: false, shown: null, starOn: false, cmpOn: false };
+    row.cmp.setAttribute("aria-label", `Compare ${m.name}`);
+    li.querySelector(".pick").addEventListener("click", () => select(m, shownRev(row)));
+    row.copy.addEventListener("click", () => copy(row.copy, accessor(m) + (shownRev(row) ? "_r" : "")));
+    row.cmp.addEventListener("click", () => cmpToggle(m, shownRev(row)));
     rows.push(row);
     frag.appendChild(li);
   }
@@ -533,46 +1036,139 @@ for (const col of DATA.collections) {
   const jl = document.createElement("li");
   jl.innerHTML = `<a href="#c-${col.key}">${col.label}</a><span>${col.items.length}</span>`;
   jump.appendChild(jl);
+  sections.push({ sec, jl, count: jl.querySelector("span") });
 }
 const revAll = $("revAll");
-function renderRows() {
-  const rev = revAll.checked;
-  for (const r of rows) {
-    r.name.textContent = r.m.name + (rev ? "_r" : "");
-    r.name.title = accessor(r.m) + (rev ? "_r" : "");
-    r.copy.setAttribute("aria-label", `Copy ${accessor(r.m)}${rev ? "_r" : ""}`);
-    paintStrip(r.strip, r.m.rgb, rev);
-  }
+// A row is drawn reversed when the "Show reversed" box and the use in focus disagree
+const shownRev = r => revAll.checked !== r.flip;
+function renderRow(r) {
+  const rev = shownRev(r);
+  if (r.shown === rev) return;
+  r.shown = rev;
+  r.name.textContent = r.m.name + (rev ? "_r" : "");
+  r.name.title = accessor(r.m) + (rev ? "_r" : "") + (r.flip ? " (reversed for this use)" : "");
+  r.copy.setAttribute("aria-label", `Copy ${accessor(r.m)}${rev ? "_r" : ""}`);
+  paintStrip(r.strip, r.m.rgb, rev);
 }
+
+function chip(box, label, title, onClick) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip"; b.title = title;
+  b.setAttribute("aria-pressed", "false");
+  b.append(label, document.createElement("span"));
+  b.addEventListener("click", onClick);
+  box.appendChild(b);
+  return b;
+}
+const typeChips = [{ key: "", label: "All", about: "Every type" }, ...TYPES].map(t => ({ key: t.key, el: chip($("typeChips"), t.label, t.about, () => {
+  filters.type = filters.type === t.key ? "" : t.key; filter(); writeURL();
+}) }));
+const useChips = [{ key: "", label: "All", about: "Any use" }, ...GROUPS].map(g => ({ key: g.key, el: chip($("useChips"), g.label, g.about, () => {
+  filters.use = filters.use === g.key ? "" : g.key; filter(); writeURL(); if (state.m) renderUses(state.m);
+}) }));
+const checkChips = CHECKS.map(c => ({ key: c.key, el: chip($("checkChips"), c.label, c.about, () => {
+  if (filters.checks.has(c.key)) filters.checks.delete(c.key); else { finishChecks(); filters.checks.add(c.key); }
+  filter(); writeURL();
+}) }));
+
 function filter() {
-  const q = $("q").value.trim().toLowerCase();
-  let shown = 0;
-  const visible = new Map();
+  const raw = $("q").value.trim(), Q = compileQuery(raw);
+  const useIdx = filters.use ? GROUPS.findIndex(g => g.key === filters.use) : -1;
+  const focus = new Set(Q.groups);              // uses whose orientation and ★ the list shows
+  if (useIdx >= 0) focus.add(useIdx);
+  const passChecks = (m, skip) => { for (const k of filters.checks) if (k !== skip && !(m.check && m.check[k])) return false; return true; };
+  const tc = new Array(TYPES.length).fill(0), uc = new Array(GROUPS.length).fill(0), cc = { uniform: 0, cvd: 0 };
+  let tAll = 0, uAll = 0, shown = 0, anyFlip = false, anyStar = false;
+  const perSection = new Map();
   for (const r of rows) {
-    const ok = !q || r.key.includes(q);
+    const m = r.m, q = Q.test(m), t = !filters.type || m.type === filters.type;
+    const u = useIdx < 0 || m.groupSet.has(useIdx), c = passChecks(m);
+    if (q && u && c) { tc[m.ti]++; tAll++; }
+    if (q && t && c) { m.groupSet.forEach(g => uc[g]++); uAll++; }
+    if (q && t && u && m.check) for (const k of ["uniform", "cvd"]) if (m.check[k] && passChecks(m, k)) cc[k]++;
+    let flip = false, star = null;
+    if (focus.size) for (const x of m.groups) if (focus.has(x.g)) { flip = flip || x.rev; if (!x.rule && !star) star = GROUPS[x.g].title; }
+    r.flip = flip;
+    if (r.starOn !== star) { r.starOn = star; r.star.hidden = !star; r.star.title = star ? `Made for ${star.toLowerCase()}` : ""; }
+    const ok = q && t && u && c;
     r.li.hidden = !ok;
-    if (ok) { shown++; visible.set(r.section, true); }
+    if (ok) {
+      shown++; perSection.set(r.section, (perSection.get(r.section) || 0) + 1);
+      anyFlip = anyFlip || flip; anyStar = anyStar || !!star;
+      renderRow(r);
+    }
   }
-  for (const r of rows) r.section.hidden = !visible.get(r.section);
-  $("count").textContent = q ? `${shown} of ${total} match` : `${total} colour tables`;
-  const empty = $("empty");
+  for (const s of sections) {
+    const n = perSection.get(s.sec) || 0;
+    s.sec.hidden = !n; s.jl.hidden = !n; s.count.textContent = n;
+  }
+  const set = (list, active, count, all) => list.forEach(({ key, el }) => {
+    el.setAttribute("aria-pressed", String(key === active));
+    el.lastChild.textContent = key ? count(key) : all;
+  });
+  set(typeChips, filters.type, k => tc[typeIndex[k]], tAll);
+  set(useChips, filters.use, k => uc[GROUPS.findIndex(g => g.key === k)], uAll);
+  checkChips.forEach(({ key, el }) => {
+    el.setAttribute("aria-pressed", String(filters.checks.has(key)));
+    el.lastChild.textContent = checksDone ? cc[key] : "…";
+  });
+  const active = raw || filters.type || filters.use || filters.checks.size;
+  $("count").textContent = active ? `${shown} of ${total} match` : `${total} colour tables`;
+  // what the current filter means, and how to read the list
+  const note = $("facetNote"), parts = [];
+  const focusList = [...focus].map(g => GROUPS[g]);
+  if (focusList.length === 1) parts.push(`<b>${esc(focusList[0].title)}.</b> ${esc(focusList[0].about)}`);
+  else if (focusList.length > 1) parts.push(`Showing maps for ${focusList.map(g => `<b>${esc(g.title.toLowerCase())}</b>`).join(" and ")}.`);
+  else if (filters.type) parts.push(`<b>${esc(TYPES[typeIndex[filters.type]].label)}.</b> ${esc(TYPES[typeIndex[filters.type]].about)}`);
+  if (focusList.length && anyStar) parts.push("★ marks tables made for this use; the others follow its usual colours.");
+  if (focusList.length && anyFlip) parts.push("Names ending in <code>_r</code> are shown reversed, the right way round for this use.");
+  note.innerHTML = parts.join(" ");
+  note.hidden = !parts.length;
+  const empty = $("empty"), hint = $("hint");
   empty.hidden = shown > 0;
-  if (!shown) empty.textContent = `No colormap matches “${$("q").value.trim()}”. Try part of a name, such as terrain, GMT or rain.`;
+  hint.hidden = true;
+  if (!shown) {
+    empty.textContent = raw
+      ? `No colormap matches “${raw}”${filters.type || filters.use || filters.checks.size ? " with these filters" : ""}. Try part of a name, a colour (blue, red) or a use (rainfall, terrain).`
+      : "No colormap passes all these filters. Remove one to see more.";
+    const sug = raw ? suggestions(Q) : [];
+    if (sug.length) {
+      let fixed = raw.toLowerCase();
+      for (const [w, d] of sug) fixed = fixed.replace(w, d);
+      hint.replaceChildren("Did you mean ");
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = fixed;
+      b.addEventListener("click", () => { $("q").value = fixed; filter(); writeURL(); $("q").focus(); });
+      hint.append(b, "?");
+      hint.hidden = false;
+    }
+  }
 }
-$("q").addEventListener("input", filter);
-revAll.addEventListener("change", () => { renderRows(); });
+$("q").addEventListener("input", () => { filter(); writeURL(); });
+revAll.addEventListener("change", () => { for (const r of rows) if (!r.li.hidden) renderRow(r); });
+
+// Scores behind the Check filters, worked out in the background after loading
+let checksDone = false, checkNext = 0;
+function checkMap(m) {
+  if (!m.check) { const d = Diag.analyse(m.rgb, m.type, false); m.check = { uniform: d.uniform, cvd: d.cvdFriendly }; }
+}
+function runChecks(deadline) {
+  const t0 = performance.now();
+  while (checkNext < maps.length && (deadline && deadline.timeRemaining ? deadline.timeRemaining() > 2 : performance.now() - t0 < 12))
+    checkMap(maps[checkNext++]);
+  if (checkNext < maps.length) schedule(runChecks);
+  else if (!checksDone) { checksDone = true; filter(); }
+}
+function finishChecks() {
+  while (checkNext < maps.length) checkMap(maps[checkNext++]);
+  checksDone = true;
+}
 
 // ---------- dock ----------
-const state = { m: null, rev: false, cropS: 0, cropE: 1, shift: 0, disc: 0, merge: null, share: 0.5, field: "terrain" };
+const state = { m: null, rev: false, cropS: 0, cropE: 1, shift: 0, disc: 0, merge: null, share: 0.5, field: "terrain", vision: "normal" };
 const fmt = x => { let s = String(Math.round(x * 100) / 100); if (!s.includes(".")) s += ".0"; return s === "-0.0" ? "0.0" : s; };
 
 const picker = $("fieldPicker");
-for (const [k, f] of Object.entries(FIELDS)) {
-  const l = document.createElement("label");
-  l.innerHTML = `<input type="radio" name="field" value="${k}"${k === state.field ? " checked" : ""}><span>${f.label}</span>`;
-  l.querySelector("input").addEventListener("change", e => { state.field = e.target.value; update(); });
-  picker.appendChild(l);
-}
 const mergeSel = $("eMerge");
 for (const col of DATA.collections) {
   const g = document.createElement("optgroup"); g.label = col.label;
@@ -580,7 +1176,21 @@ for (const col of DATA.collections) {
   mergeSel.appendChild(g);
 }
 const byKey = new Map(maps.map(m => [`${m.col.key}:${m.name}`, m]));
+for (const sel of [$("vision"), $("cmpVision")])
+  for (const [k, v] of Object.entries(VISION)) sel.add(new Option(v.label, k));
+for (const [k, f] of Object.entries(FIELDS)) $("cmpField").add(new Option(f.label, k));
+function setVision(v) { state.vision = v; update(); if (dlg.open) renderCompare(); writeURL(); }
+function setField(k) { state.field = k; update(); if (dlg.open) renderCompare(); writeURL(); }
+$("vision").addEventListener("change", e => setVision(e.target.value));
+$("cmpVision").addEventListener("change", e => setVision(e.target.value));
+$("cmpField").addEventListener("change", e => setField(e.target.value));
 
+// The type of what is on screen: merging, or cropping a cyclic map, breaks the original type
+function editedType() {
+  const t = state.m.type;
+  if (state.merge || (t === "cyclic" && (state.cropS > 0 || state.cropE < 1))) return "other";
+  return t;
+}
 function compute() {
   let a = state.m.rgb, expr = accessor(state.m) + (state.rev ? "_r" : ""), note = "";
   if (state.rev) a = Model.reversed(a);
@@ -597,26 +1207,37 @@ function compute() {
   }
   return { a, expr, note };
 }
+let lastA = null;
 function update() {
   const m = state.m;
   $("selName").textContent = m.name + (state.rev ? "_r" : "");
-  $("selMeta").textContent = `${m.col.label}, ${m.hex.length / 6} colours`;
+  $("selMeta").textContent = `${m.col.label}, ${m.hex.length / 6} colours. ${TYPES[m.ti].label}.`;
   $("eRev").checked = state.rev;
   $("oCrop").textContent = `${fmt(state.cropS)}–${fmt(state.cropE)}`;
   $("oShift").textContent = fmt(state.shift);
   $("oDisc").textContent = state.disc ? String(state.disc) : "Off";
   $("oShare").textContent = fmt(state.share);
   $("shareRow").hidden = !state.merge;
-  $("fieldNote").textContent = FIELDS[state.field].note;
+  $("vision").value = state.vision;
+  for (const inp of picker.querySelectorAll("input")) inp.checked = inp.value === state.field;
+  const tip = { cyclic: "phase", categorical: "classes" }[m.type];
+  $("fieldNote").textContent = [FIELDS[state.field].note, VISION[state.vision].note,
+    tip && tip !== state.field ? `Tip: try the ${FIELDS[tip].label} field for a ${m.type} map.` : ""].filter(Boolean).join(" ");
+  $("dockCompare").setAttribute("aria-pressed", String(cmpIndex(m) >= 0));
   const meta = $("resultMeta");
   try {
     const { a, expr, note } = compute();
-    paintField(a, state.field);
+    paintField(fctx, fimg, Colour.simulate(a, state.vision), state.field);
+    fieldCanvas.setAttribute("aria-label", `${FIELDS[state.field].label} test field painted with ${m.name}${state.vision === "normal" ? "" : ", " + VISION[state.vision].short.toLowerCase()}`);
     paintStrip($("result"), a);
     paintStrip($("brandstrip"), a);
     meta.classList.remove("is-error");
-    meta.textContent = `Result: ${Model.len(a)} colours.${note}`;
+    meta.textContent = `Result: ${Model.len(a)} colour${Model.len(a) === 1 ? "" : "s"}.${note}`;
     $("code").textContent = `import nitincolors\n\ncmap = ${expr}`;
+    const d = Diag.analyse(a, editedType());
+    renderVerdicts($("verdicts"), d, true);
+    renderDiag(d, a);
+    lastA = a;
   } catch (err) {
     meta.classList.add("is-error");
     meta.textContent = err.message;
@@ -625,8 +1246,28 @@ function update() {
 function select(m, rev = false, push = true) {
   state.m = m; state.rev = rev;
   for (const r of rows) r.li.classList.toggle("is-selected", r.m === m);
+  renderUses(m);
   update();
   if (push) history.replaceState(null, "", "#" + hashOf(m, rev));
+}
+// The uses a map belongs to; clicking one filters the list to it
+function renderUses(m) {
+  const el = $("selUses");
+  el.replaceChildren();
+  el.hidden = !m.groups.length;
+  if (!m.groups.length) return;
+  el.append("Use for");
+  for (const x of m.groups) {
+    const g = GROUPS[x.g];
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip";
+    b.textContent = g.label + (x.rule ? "" : " ★") + (x.rev ? " (as _r)" : "");
+    b.title = (x.rule ? `Follows the usual colours for ${g.title.toLowerCase()}: ${g.note}` : `Made for ${g.title.toLowerCase()}`)
+              + (x.rev ? ". Use it reversed (_r)." : ".");
+    b.setAttribute("aria-pressed", String(filters.use === g.key));
+    b.addEventListener("click", () => { filters.use = filters.use === g.key ? "" : g.key; filter(); writeURL(); renderUses(m); });
+    el.append(" ", b);
+  }
 }
 function bindRange(id, key, cast = Number) {
   $(id).addEventListener("input", e => { state[key] = cast(e.target.value); fixCrop(key); update(); });
@@ -646,6 +1287,191 @@ $("reset").addEventListener("click", () => {
   $("eCropS").value = 0; $("eCropE").value = 1; $("eShift").value = 0; $("eDisc").value = 0; $("eShare").value = 0.5; mergeSel.value = "";
   update();
 });
+$("dockCompare").addEventListener("click", () => cmpToggle(state.m, state.rev));
+
+// ---------- diagnostics ----------
+const MARK = ["✗", "~", "✓"], VCLASS = ["v-poor", "v-fair", "v-good"], GRADE = ["Poor", "Fair", "Good"];
+const badge = g => `<span class="v ${VCLASS[g]}">${MARK[g]} ${GRADE[g]}</span>`;
+// [grade or null for "for information", text] for the one-line summary
+function verdictItems(d) {
+  const out = [], v = d.vision;
+  if (d.steps) out.push([d.steps.grade, ["Uneven steps", "Fairly even steps", "Perceptually uniform"][d.steps.grade]]);
+  if (v.normal && v.normal.grade === 0) out.push([0, d.type === "categorical" ? "Some colours look alike" : "Distant values look alike"]);
+  else if (v.deuteranopia && v.protanopia) {
+    const g = d.cvdFriendly ? 2 : Math.min(v.deuteranopia.grade, v.protanopia.grade) === 0 ? 0 : 1;
+    out.push([g, ["Confusing for colour-blind readers", "Partly colour-blind friendly", "Colour-blind friendly"][g]]);
+  }
+  if (v.greyscale) out.push(v.greyscale.expected ? [null, "Sides alike in greyscale"]
+    : [v.greyscale.grade, ["Fails in greyscale", "Weak in greyscale", "Works in greyscale"][v.greyscale.grade]]);
+  return out;
+}
+function renderVerdicts(el, d, link) {
+  el.innerHTML = verdictItems(d).map(([g, text]) => g === null
+    ? `<span class="v v-info">– ${esc(text)}</span>` : `<span class="v ${VCLASS[g]}">${MARK[g]} ${esc(text)}</span>`).join(" ")
+    + (link ? ` <a href="#diag" class="goto-diag">Diagnostics</a>` : "");
+}
+// jump to the diagnostics without replacing the selected map in the address bar
+$("verdicts").addEventListener("click", e => {
+  if (!e.target.closest(".goto-diag")) return;
+  e.preventDefault();
+  $("diag").scrollIntoView({ block: "start" });
+  $("diagTitle").focus({ preventScroll: true });
+});
+function lightnessText(d) {
+  const a = Math.round(d.Lfirst), b = Math.round(d.Llast), lo = Math.round(d.Lmin), hi = Math.round(d.Lmax);
+  if (d.type === "categorical") return `${d.k} colours with lightness from L* ${lo} to ${hi}.`;
+  if (hi - lo < 10) return `Almost constant (L* ${lo}–${hi}): shapes and fine detail will be hard to see.`;
+  if (d.turns === 0) return `${b > a ? "Rises" : "Falls"} steadily from L* ${a} to ${b}.`;
+  if (d.turns === 1) return hi - Math.max(a, b) >= Math.min(a, b) - lo
+    ? `Rises to L* ${hi} and falls again (ends at ${a} and ${b}).` : `Falls to L* ${lo} and rises again (ends at ${a} and ${b}).`;
+  return `Goes up and down ${d.turns} times between L* ${lo} and ${hi}, which can draw edges that are not in the data.`;
+}
+function stepsText(s) {
+  const pct = x => `${Math.round(x * 100)} %`;
+  const jump = s.jump !== null && s.grade < 2 ? ` Sharpest change near ${s.jump.toFixed(2)}.` : "";
+  if (s.grade === 2) return (s.by === "lightness"
+    ? `Even lightness steps: L* changes by about the same amount at each step (varies ${pct(s.cv)}), the criterion of Kovesi's CET maps.`
+    : `Even colour steps: neighbouring colours differ by amounts that vary only ${pct(s.cv)}.`) + jump;
+  if (s.grade === 1) return `Fairly even: neighbouring colours differ by amounts that vary ${pct(s.cv)}.` + jump;
+  return `Uneven: the colour changes much faster in some parts than in others (steps vary ${pct(s.cv)}), so equal data steps do not look equal.` + jump;
+}
+function visionCell(d, mode) {
+  const v = d.vision[mode], cat = d.type === "categorical";
+  const sim = Colour.simulate(Float64Array.from([...v.ca, ...v.cb]), mode);
+  const pair = `<span class="sw" style="background:${toHex(sim[0], sim[1], sim[2])}"></span><span class="sw" style="background:${toHex(sim[3], sim[4], sim[5])}"></span>`;
+  const where = d.discrete ? `colours ${v.ia + 1} and ${v.ib + 1}` : `values ${v.a.toFixed(2)} and ${v.b.toFixed(2)}`;
+  const de = `ΔE′ ${v.de.toFixed(1)}`;
+  if (mode === "greyscale" && v.expected)
+    return `<span class="v v-info">– Expected</span> The two sides look alike, as for any ${d.type} map: label the colour bar clearly. ${pair}`;
+  const text = v.grade === 2
+    ? (cat ? `Every colour stays distinct (closest pair: ${de}).` : `Values a quarter of the range apart stay distinct (closest: ${de}).`)
+    : `${cap(where)} ${v.grade ? "are hard to tell apart" : "look alike"} (${de}).`;
+  return `${badge(v.grade)} ${text} ${pair}`;
+}
+function renderDiag(d, a) {
+  const m = state.m, t = d.type, edited = state.rev || state.cropS > 0 || state.cropE < 1 || state.shift || state.disc || state.merge;
+  $("diagSub").textContent = `Of ${edited ? "the edited map" : m.name} as shown above, in normal colour vision unless noted.`;
+  drawLightness($("lchart"), a);
+  const basis = m.basis === 1 ? `as classified by ${sourceOf(m)}` : m.basis === 2 ? "set by hand after checking it" : "measured from its lightness profile";
+  const items = [["Type", t === m.type
+    ? `${esc(TYPES[m.ti].label)} (${esc(basis)}). ${esc(TYPES[m.ti].about)}`
+    : `${esc(TYPES[typeIndex[t]].label)}: the edits change the original ${esc(TYPES[m.ti].label.toLowerCase())} map.`]];
+  items.push(["Lightness", esc(lightnessText(d))]);
+  if (d.steps) items.push(["Uniformity", `${badge(d.steps.grade)} ${esc(stepsText(d.steps))}`]);
+  else if (t === "categorical") items.push(["Uniformity", "Not applicable: a categorical palette has no order."]);
+  for (const mode of ["normal", "deuteranopia", "protanopia", "tritanopia", "greyscale"]) {
+    const v = d.vision[mode];
+    if (!v || (mode === "normal" && v.grade === 2)) continue;   // normal vision only when it is a problem itself
+    items.push([VISION[mode].short, visionCell(d, mode)]);
+  }
+  if (!d.vision.normal) items.push(["Colour vision", "Not applicable: a single colour."]);
+  $("checks").innerHTML = items.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("");
+}
+
+// ---------- compare ----------
+const MAX_CMP = 4, cmp = [];          // up to four { m, rev }
+const dlg = $("cmp");
+const cmpIndex = m => cmp.findIndex(c => c.m === m);
+function cmpToggle(m, rev) {
+  const i = cmpIndex(m), msg = $("trayMsg");
+  msg.textContent = "";
+  if (i >= 0) cmp.splice(i, 1);
+  else if (cmp.length >= MAX_CMP) {
+    msg.textContent = `Up to ${MAX_CMP} maps: remove one first.`;
+    clearTimeout(cmpToggle.timer);
+    cmpToggle.timer = setTimeout(() => { msg.textContent = ""; }, 5000);
+    return;
+  }
+  else cmp.push({ m, rev });
+  $("announce").textContent = i >= 0 ? `Removed ${m.name} from the comparison` : `Added ${m.name} to the comparison (${cmp.length} of ${MAX_CMP})`;
+  cmpChanged();
+}
+function cmpChanged() {
+  for (const r of rows) {
+    const on = cmpIndex(r.m) >= 0;
+    if (r.cmpOn !== on) { r.cmpOn = on; r.cmp.setAttribute("aria-pressed", String(on)); }
+  }
+  if (state.m) $("dockCompare").setAttribute("aria-pressed", String(cmpIndex(state.m) >= 0));
+  renderTray();
+  if (dlg.open) renderCompare();
+  writeURL();
+}
+function renderTray() {
+  const tray = $("tray");
+  tray.hidden = !cmp.length;
+  $("trayItems").replaceChildren(...cmp.map(c => {
+    const li = document.createElement("li");
+    li.innerHTML = `<canvas height="1" aria-hidden="true"></canvas><span class="tn"></span><button class="btn" type="button">×</button>`;
+    paintStrip(li.querySelector("canvas"), c.m.rgb, c.rev);
+    li.querySelector(".tn").textContent = c.m.name + (c.rev ? "_r" : "");
+    const b = li.querySelector("button");
+    b.setAttribute("aria-label", `Remove ${c.m.name} from the comparison`);
+    b.addEventListener("click", () => { cmp.splice(cmp.indexOf(c), 1); $("trayMsg").textContent = ""; cmpChanged(); });
+    return li;
+  }));
+  $("trayOpen").textContent = cmp.length > 1 ? `Compare ${cmp.length} maps` : "Open";
+  document.documentElement.style.setProperty("--tray-h", cmp.length ? `${tray.offsetHeight}px` : "0px");
+}
+$("trayOpen").addEventListener("click", openCompare);
+$("trayClear").addEventListener("click", () => { cmp.length = 0; $("trayMsg").textContent = ""; cmpChanged(); });
+function openCompare() {
+  $("trayMsg").textContent = "";
+  if (!dlg.open) dlg.showModal();
+  renderCompare();
+  writeURL();
+}
+dlg.addEventListener("close", () => { writeURL(); const b = $("trayOpen"); if (!$("tray").hidden) b.focus(); });
+$("cmpClose").addEventListener("click", () => dlg.close());
+let cmpFocus = null;                  // [panel index, action] to focus after a redraw
+function renderCompare() {
+  $("cmpField").value = state.field; $("cmpVision").value = state.vision;
+  $("cmpTitle").textContent = cmp.length > 1 ? `Compare ${cmp.length} maps` : "Compare";
+  $("cmpNote").textContent = [FIELDS[state.field].note, VISION[state.vision].note].filter(Boolean).join(" ");
+  const grid = $("cmpGrid");
+  grid.replaceChildren(...cmp.map(panel));
+  if (cmp.length < MAX_CMP) {
+    const e = document.createElement("p");
+    e.className = "cmp-empty";
+    e.textContent = cmp.length ? `Add up to ${MAX_CMP - cmp.length} more with the Compare buttons in the list.` : "Pick maps with the Compare buttons in the list.";
+    grid.appendChild(e);
+  }
+  requestAnimationFrame(() => grid.querySelectorAll(".lchart").forEach(cv => drawLightness(cv, cv.rgb)));
+  if (cmpFocus) {
+    const [i, act] = cmpFocus, panels = grid.querySelectorAll(".panel");
+    const target = panels[Math.min(i, panels.length - 1)];
+    (target ? target.querySelector(`[data-act="${act}"]`) : $("cmpClose")).focus();
+    cmpFocus = null;
+  }
+}
+function panel(c, i) {
+  const el = document.createElement("article");
+  el.className = "panel";
+  const a = c.rev ? Model.reversed(c.m.rgb) : c.m.rgb, shown = Colour.simulate(a, state.vision);
+  el.innerHTML = `<div class="panel-head"><h3></h3></div><p class="pmeta"></p>
+    <canvas class="pfield" width="${FW}" height="${FH}" role="img"></canvas>
+    <canvas class="strip" height="1" aria-hidden="true"></canvas>
+    <canvas class="lchart" role="img"></canvas>
+    <p class="verdicts"></p>
+    <div class="panel-actions"><button class="btn" type="button" data-act="rev" aria-pressed="${c.rev}">Reverse</button><button class="btn" type="button" data-act="open">Open in preview</button><button class="btn" type="button" data-act="remove">Remove</button></div>`;
+  const name = c.m.name + (c.rev ? "_r" : "");
+  el.querySelector("h3").textContent = name;
+  el.querySelector(".pmeta").textContent = `${c.m.col.label} · ${c.m.hex.length / 6} colours · ${TYPES[c.m.ti].label}`;
+  const fc = el.querySelector(".pfield"), ctx = fc.getContext("2d");
+  fc.setAttribute("aria-label", `${FIELDS[state.field].label} test field painted with ${name}`);
+  paintField(ctx, ctx.createImageData(FW, FH), shown, state.field);
+  paintStrip(el.querySelector(".strip"), shown);
+  const lc = el.querySelector(".lchart");
+  lc.rgb = a;
+  lc.setAttribute("aria-label", `Lightness profile of ${name}`);
+  renderVerdicts(el.querySelector(".verdicts"), Diag.analyse(a, c.m.type), false);
+  el.querySelector('[data-act="rev"]').addEventListener("click", () => { c.rev = !c.rev; cmpFocus = [i, "rev"]; cmpChanged(); });
+  el.querySelector('[data-act="open"]').addEventListener("click", () => { dlg.close(); select(c.m, c.rev); $("selName").scrollIntoView({ block: "nearest" }); });
+  el.querySelector('[data-act="remove"]').addEventListener("click", () => { cmp.splice(cmp.indexOf(c), 1); cmpFocus = [i, "remove"]; cmpChanged(); });
+  return el;
+}
+$("cmpCode").addEventListener("click", e => copy(e.currentTarget,
+  `import nitincolors\n\ncmaps = [${cmp.map(c => accessor(c.m) + (c.rev ? "_r" : "")).join(", ")}]\nnitincolors.show(*cmaps)`));
+$("cmpLink").addEventListener("click", e => copy(e.currentTarget, location.href));
 
 // ---------- copy ----------
 async function copy(btn, text) {
@@ -659,23 +1485,65 @@ async function copy(btn, text) {
 document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => copy(b, b.dataset.copy)));
 $("copyCode").addEventListener("click", e => copy(e.currentTarget, $("code").textContent));
 
-// ---------- start ----------
-function fromHash() {
-  let h = decodeURIComponent(location.hash.slice(1));
-  if (!h || h.startsWith("c-")) return null;
-  let rev = false;
-  const find = s => s.includes(".")
-    ? maps.find(m => `${m.col.key}.${m.name}` === s)
-    : maps.find(m => m.plain && m.name === s);
-  let m = find(h);
-  if (!m && h.endsWith("_r")) { m = find(h.slice(0, -2)); rev = !!m; }
-  return m ? { m, rev } : null;
+// ---------- address bar ----------
+// ?q=…&type=…&use=…&check=…&vision=…&field=…&compare=a,b&view=compare, plus #map
+function writeURL() {
+  const p = [], put = (k, v) => p.push(`${k}=${encodeURIComponent(v).replace(/%2C/g, ",")}`);
+  const q = $("q").value.trim();
+  if (q) put("q", q);
+  if (filters.type) put("type", filters.type);
+  if (filters.use) put("use", filters.use);
+  if (filters.checks.size) put("check", [...filters.checks].join(","));
+  if (state.vision !== "normal") put("vision", state.vision);
+  if (state.field !== "terrain") put("field", state.field);
+  if (cmp.length) put("compare", cmp.map(c => hashOf(c.m, c.rev)).join(","));
+  if (dlg.open) put("view", "compare");
+  history.replaceState(null, "", location.pathname + (p.length ? "?" + p.join("&") : "") + location.hash);
 }
-renderRows();
+function readURL() {
+  const p = new URLSearchParams(location.search);
+  $("q").value = p.get("q") || "";
+  if (typeIndex[p.get("type")] !== undefined) filters.type = p.get("type");
+  if (GROUPS.some(g => g.key === p.get("use"))) filters.use = p.get("use");
+  for (const k of (p.get("check") || "").split(",")) if (CHECKS.some(c => c.key === k)) filters.checks.add(k);
+  if (VISION[p.get("vision")]) state.vision = p.get("vision");
+  if (FIELDS[p.get("field")]) state.field = p.get("field");
+  for (const s of (p.get("compare") || "").split(",")) {
+    const r = s && parseRef(s);
+    if (r && cmpIndex(r.m) < 0 && cmp.length < MAX_CMP) cmp.push(r);
+  }
+  return p.get("view") === "compare";
+}
+function fromHash() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  return !h || h.startsWith("c-") ? null : parseRef(h);
+}
+
+// ---------- start ----------
+const openOnStart = readURL();
+for (const [k, f] of Object.entries(FIELDS)) {
+  const l = document.createElement("label");
+  l.innerHTML = `<input type="radio" name="field" value="${k}"${k === state.field ? " checked" : ""}><span>${f.label}</span>`;
+  l.querySelector("input").addEventListener("change", e => setField(e.target.value));
+  picker.appendChild(l);
+}
+if (filters.checks.size) finishChecks();
 filter();
 const start = fromHash() || { m: maps.find(m => m.plain && m.name === "MPL_terrain"), rev: false };
 select(start.m, start.rev, false);
+cmpChanged();
+if (openOnStart && cmp.length) openCompare();
 window.addEventListener("hashchange", () => { const s = fromHash(); if (s) select(s.m, s.rev, false); });
+let resizeTimer = 0;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    drawLightness($("lchart"), lastA);
+    if (dlg.open) dlg.querySelectorAll(".lchart").forEach(cv => drawLightness(cv, cv.rgb));
+    if (cmp.length) document.documentElement.style.setProperty("--tray-h", `${$("tray").offsetHeight}px`);
+  }, 120);
+});
+schedule(runChecks);
 </script>
 </body>
 </html>
